@@ -2,6 +2,7 @@
 //! does, not the app's own theme setting) and the colours that go with each.
 
 use gpui::{Global, Hsla, rgb};
+use rf_ui::material::{ColorRole as MaterialColor, color as material_color};
 
 /// A colour and how opaque it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -204,13 +205,13 @@ fn tint_of(c: Hsla) -> Tint {
 }
 
 fn fallback_fill_for(dark: bool, glass_available: bool, plain: bool, opacity: Option<u8>) -> Tint {
-    let rgb = if dark { 0x1C1C1E } else { 0xF5F5F7 };
+    let mut fill = tint_of(material_color(dark, MaterialColor::SurfaceContainerHigh));
     if plain {
-        let alpha = opacity.map_or(1.0, |v| f32::from(v.min(100)) / 100.0);
-        return Tint::new(rgb, alpha);
+        fill.a = opacity.map_or(1.0, |v| f32::from(v.min(100)) / 100.0);
+        return fill;
     }
-    let alpha = if !glass_available { 1.0 } else if dark { 0.72 } else { 0.78 };
-    Tint::new(rgb, alpha)
+    fill.a = if !glass_available { 1.0 } else if dark { 0.82 } else { 0.86 };
+    fill
 }
 
 /// The island's own fill, painted while the glass is not running (starting, failed) or "solid background" is on.
@@ -231,7 +232,9 @@ pub fn text(dark: bool) -> Tint {
         if follows_app_theme() {
             return tint_of(app_theme(dark).text);
         }
-        if dark { Tint::new(0xFFFFFF, 0.94) } else { Tint::new(0x1A1A1A, 0.92) }
+        let mut ink = tint_of(material_color(dark, MaterialColor::OnSurface));
+        ink.a = if dark { 0.94 } else { 0.92 };
+        ink
     })
 }
 
@@ -240,7 +243,9 @@ pub fn text_secondary(dark: bool) -> Tint {
         if follows_app_theme() {
             return tint_of(app_theme(dark).text_secondary);
         }
-        if dark { Tint::new(0xFFFFFF, 0.70) } else { Tint::new(0x000000, 0.62) }
+        let mut ink = tint_of(material_color(dark, MaterialColor::OnSurfaceVariant));
+        ink.a = if dark { 0.78 } else { 0.72 };
+        ink
     })
 }
 
@@ -253,7 +258,9 @@ pub fn field_fill(dark: bool) -> Tint {
             return t;
         }
     }
-    if dark { Tint::new(0xFFFFFF, 0.10) } else { Tint::new(0x000000, 0.07) }
+    let mut fill = tint_of(material_color(dark, MaterialColor::SurfaceContainerHighest));
+    fill.a = 0.72;
+    fill
 }
 
 /// A button under the pointer.
@@ -261,7 +268,9 @@ pub fn hover_fill(dark: bool) -> Tint {
     if follows_app_theme() {
         return tint_of(app_theme(dark).hover);
     }
-    if dark { Tint::new(0xFFFFFF, 0.10) } else { Tint::new(0x000000, 0.08) }
+    let mut fill = tint_of(material_color(dark, MaterialColor::Primary));
+    fill.a = 0.08;
+    fill
 }
 
 /// A button being pressed.
@@ -269,29 +278,38 @@ pub fn pressed_fill(dark: bool) -> Tint {
     if follows_app_theme() {
         return tint_of(app_theme(dark).pressed);
     }
-    if dark { Tint::new(0xFFFFFF, 0.16) } else { Tint::new(0x000000, 0.13) }
+    let mut fill = tint_of(material_color(dark, MaterialColor::Primary));
+    fill.a = 0.12;
+    fill
 }
 
 /// The plate under a control while a button is held down on it: clearly stronger than the hover plate and the pressed fill, so that a
 /// click can be seen on the island's buttons, the clock, the search field and the tray strip (the Start logo and the dock's icons have
 /// presses of their own).
 pub fn press_plate(dark: bool) -> Tint {
-    if dark { Tint::new(0xFFFFFF, 0.24) } else { Tint::new(0x000000, 0.19) }
+    let mut fill = tint_of(material_color(dark, MaterialColor::Primary));
+    fill.a = 0.20;
+    fill
 }
 
 /// The thin separator of the middle and the right island.
 pub fn separator(dark: bool) -> Tint {
-    if dark { Tint::new(0xFFFFFF, 0.22) } else { Tint::new(0x000000, 0.20) }
+    let mut line = tint_of(material_color(dark, MaterialColor::OutlineVariant));
+    line.a = 0.65;
+    line
+}
+
+pub fn divider(vertical: bool, thickness: gpui::Pixels, color: Hsla) -> gpui::Div {
+    let divider = if vertical { rf_ui::material::Divider::vertical() } else { rf_ui::material::Divider::horizontal() };
+    gpui::div().child(divider.thickness(thickness).color_override(color))
 }
 
 /// The mark under a running app: quiet for a running app, full for the one in front.
 pub fn running_dot(dark: bool, in_front: bool) -> Tint {
-    match (dark, in_front) {
-        (true, false) => Tint::new(0xFFFFFF, 0.60),
-        (true, true) => Tint::new(0xFFFFFF, 0.95),
-        (false, false) => Tint::new(0x000000, 0.50),
-        (false, true) => Tint::new(0x000000, 0.85),
-    }
+    let role = if in_front { MaterialColor::Primary } else { MaterialColor::OnSurfaceVariant };
+    let mut dot = tint_of(material_color(dark, role));
+    dot.a = if in_front { 0.95 } else { 0.60 };
+    dot
 }
 
 /// The colour of the running mark under a dock icon: Windows' accent colour (using `light2` on dark glass and `dark1` on light
@@ -323,18 +341,20 @@ pub fn running_dot_size(in_front: bool) -> (f32, f32) {
 
 /// The placeholder drawn while an icon loads (or when the app has none).
 pub fn placeholder_fill(dark: bool) -> Tint {
-    if dark { Tint::new(0xFFFFFF, 0.14) } else { Tint::new(0x000000, 0.10) }
+    let mut fill = tint_of(material_color(dark, MaterialColor::SurfaceContainerHighest));
+    fill.a = 0.72;
+    fill
 }
 
 /// Resolves RustyFiles' active theme palette (Light / Dark / OLED Black / custom `theme.toml` + custom accent)
 /// for the dock while it follows the app's theme, without needing a GPUI `Window`.
 pub fn app_theme(system_dark: bool) -> crate::theme::Palette {
     let mut p = match crate::settings::theme_override() {
-        crate::settings::ThemePref::Light => crate::theme::Palette::light(),
-        crate::settings::ThemePref::Dark => crate::theme::Palette::dark(),
+        crate::settings::ThemePref::Light => crate::theme::Palette::expressive_light(),
+        crate::settings::ThemePref::Dark => crate::theme::Palette::expressive_dark(),
         crate::settings::ThemePref::Black => crate::theme::Palette::black(),
         crate::settings::ThemePref::System => {
-            if system_dark { crate::theme::Palette::dark() } else { crate::theme::Palette::light() }
+            if system_dark { crate::theme::Palette::expressive_dark() } else { crate::theme::Palette::expressive_light() }
         }
     };
     crate::themes::apply(&mut p);
@@ -354,7 +374,13 @@ pub fn hsla_to_rgb_over(c: Hsla, base_rgb: u32) -> u32 {
 
 /// Packed `(fill_rgb, border_rgb)` for the One bar's solid backdrop from RustyFiles' active theme palette.
 pub fn solid_bar_rgb(p: &crate::theme::Palette) -> (u32, u32) {
-    let base = if p.dark { 0x1C1C1E } else { 0xF3F3F3 };
+    let base = if p.expressive {
+        if p.dark { 0x141218 } else { 0xFEF7FF }
+    } else if p.dark {
+        0x1C1C1E
+    } else {
+        0xF3F3F3
+    };
     let fill = if crate::settings::theme_override() == crate::settings::ThemePref::Black {
         0x000000
     } else {
@@ -378,18 +404,18 @@ mod tests {
     }
 
     #[test]
-    fn the_fallback_fill_is_the_one_the_design_names() {
-        assert_eq!(fallback_fill(true), Tint::new(0x1C1C1E, 0.72));
-        assert_eq!(fallback_fill(false), Tint::new(0xF5F5F7, 0.78));
+    fn the_fallback_fill_uses_material_surface_containers() {
+        assert_eq!(fallback_fill(true), Tint::new(0x2B2930, 0.82));
+        assert_eq!(fallback_fill(false), Tint::new(0xECE6F0, 0.86));
     }
 
     #[test]
     fn solid_background_stays_opaque_until_opacity_is_set() {
-        assert_eq!(fallback_fill_for(true, true, true, None), Tint::new(0x1C1C1E, 1.0));
-        assert_eq!(fallback_fill_for(false, true, true, None), Tint::new(0xF5F5F7, 1.0));
-        assert_eq!(fallback_fill_for(true, true, true, Some(40)), Tint::new(0x1C1C1E, 0.40));
-        assert_eq!(fallback_fill_for(false, true, true, Some(0)), Tint::new(0xF5F5F7, 0.0));
-        assert_eq!(fallback_fill_for(true, false, false, None), Tint::new(0x1C1C1E, 1.0));
+        assert_eq!(fallback_fill_for(true, true, true, None), Tint::new(0x2B2930, 1.0));
+        assert_eq!(fallback_fill_for(false, true, true, None), Tint::new(0xECE6F0, 1.0));
+        assert_eq!(fallback_fill_for(true, true, true, Some(40)), Tint::new(0x2B2930, 0.40));
+        assert_eq!(fallback_fill_for(false, true, true, Some(0)), Tint::new(0xECE6F0, 0.0));
+        assert_eq!(fallback_fill_for(true, false, false, None), Tint::new(0x2B2930, 1.0));
     }
 
     #[test]
@@ -412,13 +438,13 @@ mod tests {
 
     #[test]
     fn text_is_light_on_dark_and_dark_on_light() {
-        assert_eq!(text(true).rgb, 0xFFFFFF);
+        assert_eq!(text(true).rgb, 0xE6E0E9);
         assert!(text(false).rgb < 0x404040);
     }
 
     #[test]
-    fn the_search_field_is_white_at_ten_percent_on_the_dark_glass() {
-        assert_eq!(field_fill(true), Tint::new(0xFFFFFF, 0.10));
+    fn the_search_field_uses_the_material_surface_container() {
+        assert_eq!(field_fill(true), Tint::new(0x36343B, 0.72));
     }
 
     #[test]

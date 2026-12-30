@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 data-url = "0.3"
 gpui.workspace = true
+gpui-material = { version = "=0.7.1", default-features = false, features = ["actions", "surfaces", "selection", "inputs", "feedback", "navigation"] }
 markdown = "1.0.0"
 unicode-bidi = "0.3"
 unicode-segmentation = "1"

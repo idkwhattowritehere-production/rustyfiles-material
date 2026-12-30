@@ -670,7 +670,7 @@ fn with_alpha(mut c: Hsla, a: f32) -> Hsla {
 
 impl Render for SwitcherView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = if self.dark { ThemePalette::dark() } else { ThemePalette::light() };
+        let theme = if self.dark { ThemePalette::expressive_dark() } else { ThemePalette::expressive_light() };
         // with the glass off (issue 1874) the plain fill is the whole panel, so it is opaque, not the see-through fallback
         let fill = if self.glass {
             glass_watch::panel_fill(self.dark, !self.on_glass())
@@ -736,7 +736,7 @@ impl Render for SwitcherView {
                 .top(lg(pic.top - card.top))
                 .w(lg(pic.width()))
                 .h(lg(pic.height()))
-                .rounded(px(6.))
+                .rounded(crate::theme::RADIUS_SM)
                 .bg(letterbox)
                 .flex()
                 .items_center()
@@ -761,7 +761,7 @@ impl Render for SwitcherView {
                         .id(("switcher-x", i))
                         .size(lg(icon_side))
                         .flex_shrink_0()
-                        .rounded(px(4.))
+                        .rounded(rf_ui::material::shape::EXTRA_SMALL)
                         .flex()
                         .items_center()
                         .justify_center()

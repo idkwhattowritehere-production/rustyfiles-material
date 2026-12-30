@@ -777,7 +777,7 @@ impl MenuView {
             .px(px(10.))
             .gap(px(10.))
             .items_center()
-            .rounded(px(8.))
+            .rounded(crate::theme::RADIUS_SM)
             .cursor_pointer()
             .text_size(px(13.))
             .when(name_row, |d| d.font_weight(FontWeight::SEMIBOLD))
@@ -876,7 +876,7 @@ impl Render for MenuView {
                     .flex()
                     .items_center()
                     .px(px(6.))
-                    .child(div().h(px(1.)).w_full().bg(line))
+                    .child(super::look::divider(false, px(1.), line).h(px(1.)).w_full())
                     .into_any_element(),
             });
         }

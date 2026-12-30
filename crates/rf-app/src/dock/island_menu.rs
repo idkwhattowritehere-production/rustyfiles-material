@@ -1012,7 +1012,7 @@ impl Render for MenuView {
                         .px(px(12.))
                         .gap(px(12.))
                         .items_center()
-                        .rounded(px(6.))
+                        .rounded(crate::theme::RADIUS_SM)
                         .cursor_pointer()
                         .when(active || self.hot == Some(row), move |d| d.bg(hover))
                         .when(active, move |d| d.child(div().absolute().left(px(0.)).top(px((METHOD_H - 18.) / 2.)).w(px(3.)).h(px(18.)).rounded(px(2.)).bg(accent)))
@@ -1029,7 +1029,7 @@ impl Render for MenuView {
                     .flex_shrink_0()
                     .px(px(12.))
                     .items_center()
-                    .rounded(px(6.))
+                    .rounded(crate::theme::RADIUS_SM)
                     .cursor_pointer()
                     .text_size(px(12.))
                     .when(self.hot == Some(row), move |d| d.bg(hover))
@@ -1045,7 +1045,7 @@ impl Render for MenuView {
                     .gap(px(10.))
                     .items_center()
                     .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(t!("Klavye düzeni")))
-                    .child(div().px(px(6.)).py(px(1.)).rounded(px(4.)).border_1().border_color(line).text_size(px(11.)).text_color(secondary).child(t!("Windows + Boşluk")))
+                    .child(div().px(px(6.)).py(px(1.)).rounded(rf_ui::material::shape::EXTRA_SMALL).border_1().border_color(line).text_size(px(11.)).text_color(secondary).child(t!("Windows + Boşluk")))
                     .into_any_element(),
                 Item::Row(row) => {
                     let (glyph, mut text_of, hint) = label(row);
@@ -1069,7 +1069,7 @@ impl Render for MenuView {
                         .px(px(10.))
                         .gap(px(10.))
                         .items_center()
-                        .rounded(px(8.))
+                        .rounded(crate::theme::RADIUS_SM)
                         .cursor_pointer()
                         .when(self.hot == Some(row), move |d| d.bg(hover))
                         .child(div().size(px(18.)).flex_shrink_0().flex().items_center().justify_center().child(lead))

@@ -2517,7 +2517,7 @@ impl QuickSearch {
             .flex()
             .items_center()
             .justify_center()
-            .when(bar && img.is_none(), |d| d.rounded(px(8.)).bg(bar_look::tile(p)))
+            .when(bar && img.is_none(), |d| d.rounded(crate::theme::RADIUS_SM).bg(bar_look::tile(p)))
             .map(|d| match img {
                 Some(i) => d.child(img_el(i)).into_any_element(),
                 None => d.child(Icon::new(fallback).size(if bar { icon::MD } else { icon::XL }).text_color(p.text_secondary)).into_any_element(),

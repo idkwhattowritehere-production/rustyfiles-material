@@ -3,6 +3,9 @@
 use crate::{input, keys, root, selection};
 use gpui::{App, KeyBinding};
 
+struct MaterialInitialized;
+impl gpui::Global for MaterialInitialized {}
+
 #[derive(Clone, Copy)]
 pub enum Interface {
     Workspace,
@@ -10,6 +13,10 @@ pub enum Interface {
 }
 
 pub fn init(cx: &mut App, interface: Interface) {
+    if !cx.has_global::<MaterialInitialized>() {
+        gpui_material::init(crate::material::baseline(false), cx);
+        cx.set_global(MaterialInitialized);
+    }
     // A single keymap update also queues just one window refresh.
     cx.bind_keys(bindings(interface));
     if let Interface::Workspace = interface {

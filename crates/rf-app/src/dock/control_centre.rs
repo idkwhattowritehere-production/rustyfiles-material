@@ -132,8 +132,8 @@ const MIXER_ROW_GAP: f32 = 8.0;
 const MIXER_MIN_SLIDER_W: f32 = crate::liquid::SL_REST_W + 2.0 * crate::liquid::SL_BORDER;
 /// How often the line about the microphone and the camera is read again while the panel is open.
 const IN_USE_POLL: Duration = Duration::from_secs(3);
-/// The corner radius of a card, logical px (the window's own corners are the system's 8; a card sits 12 px inside them).
-const CARD_R: f32 = 12.0;
+/// The corner radius of a card, logical px (Material 3 large).
+const CARD_R: f32 = 16.0;
 /// How often the Wi-Fi bars are read again while the panel is open (Windows has no event for a signal that only changes).
 const WIFI_POLL: Duration = Duration::from_secs(5);
 
@@ -1630,7 +1630,7 @@ impl CcView {
             let (stop, ring, hover) = (self.stop("cc-source", 0, cx), look.accent, look.pal.text().hsla());
             d.cursor_pointer()
                 .track_focus(&stop)
-                .rounded(px(4.))
+                .rounded(rf_ui::material::shape::EXTRA_SMALL)
                 .border_1()
                 .border_color(transparent_black())
                 .focus_visible(move |s| s.border_color(ring))
@@ -1652,10 +1652,10 @@ impl CcView {
                 .child(div().h_full().w(relative(t.fraction_at(now, s.playing).clamp(0.0, 1.0))).rounded_full().bg(fill))
         });
         let art = match &self.art {
-            Some((_, img)) => gpui::img(img.clone()).size(px(56.)).rounded(px(10.)).into_any_element(),
+            Some((_, img)) => gpui::img(img.clone()).size(px(56.)).rounded(crate::theme::RADIUS).into_any_element(),
             None => div()
                 .size(px(56.))
-                .rounded(px(10.))
+                .rounded(crate::theme::RADIUS)
                 .bg(look.pal.placeholder_fill().hsla())
                 .flex()
                 .items_center()
@@ -1762,7 +1762,7 @@ impl CcView {
             .h(px(crate::liquid::SL_BOX_H))
             .flex_shrink_0()
             .cursor_pointer()
-            .rounded(px(12.))
+            .rounded(crate::theme::RADIUS)
             .border_1()
             .border_color(transparent_black())
             .track_focus(&focus)
@@ -1988,7 +1988,7 @@ impl CcView {
             .px(px(8.))
             .gap(px(8.))
             .items_center()
-            .rounded(px(8.))
+            .rounded(crate::theme::RADIUS_SM)
             .border_1()
             .border_color(transparent_black())
             .text_sm()
@@ -2307,7 +2307,7 @@ impl CcView {
                         .px(px(8.))
                         .flex()
                         .items_center()
-                        .rounded(px(8.))
+                        .rounded(crate::theme::RADIUS_SM)
                         .border_1()
                         .border_color(mark)
                         .bg(look.pal.hover_fill().hsla())
@@ -2613,9 +2613,9 @@ impl Render for CcView {
         let theme = if super::look::follows_app_theme() {
             super::look::app_theme(dark)
         } else if dark {
-            ThemePalette::dark()
+            ThemePalette::expressive_dark()
         } else {
-            ThemePalette::light()
+            ThemePalette::expressive_light()
         };
         let look = Look { pal, theme, accent: theme.accent, on_accent: theme.accent_text };
         let words = Words::current();

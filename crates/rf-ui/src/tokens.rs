@@ -5,9 +5,10 @@ use gpui::{Pixels, Styled, px};
 pub mod radius {
     use gpui::{Pixels, px};
 
-    pub const SMALL: Pixels = px(6.);
-    pub const MEDIUM: Pixels = px(8.);
-    pub const LARGE: Pixels = px(12.);
+    pub const SMALL: Pixels = px(8.);
+    pub const MEDIUM: Pixels = px(12.);
+    pub const LARGE: Pixels = px(16.);
+    pub const EXTRA_LARGE: Pixels = px(28.);
     pub const PILL: Pixels = px(9999.);
 }
 
@@ -258,7 +259,7 @@ pub fn raised<T: Styled>(panel: T) -> T {
 }
 
 pub mod typography {
-    use gpui::{DefiniteLength, FontWeight, Pixels, Rems, Styled, phi, px, rems};
+    use gpui::{DefiniteLength, FontWeight, Pixels, Rems, Styled, px, relative, rems};
 
     pub const CODE: Pixels = px(13.);
     pub const CODE_LABEL: Pixels = px(12.);
@@ -279,18 +280,22 @@ pub mod typography {
         }
     }
 
-    pub const CAPTION: Text = Text { size: rems(0.75), weight: FontWeight::NORMAL, line_height: phi() };
-    pub const BODY: Text = Text { size: rems(0.875), weight: FontWeight::NORMAL, line_height: phi() };
-    pub const LABEL: Text = Text { weight: FontWeight::SEMIBOLD, ..BODY };
-    pub const TITLE: Text = Text { size: rems(1.25), ..LABEL };
+    pub const CAPTION: Text = Text { size: rems(0.75), weight: FontWeight::MEDIUM, line_height: relative(1.333333) };
+    pub const BODY: Text = Text { size: rems(0.875), weight: FontWeight::NORMAL, line_height: relative(1.428571) };
+    pub const BODY_LARGE: Text = Text { size: rems(1.), line_height: relative(1.5), ..BODY };
+    pub const LABEL: Text = Text { weight: FontWeight::MEDIUM, ..BODY };
+    pub const LABEL_SMALL: Text = Text { size: rems(0.6875), line_height: relative(1.454545), ..LABEL };
+    pub const TITLE: Text = Text { size: rems(1.375), line_height: relative(1.272727), ..LABEL };
+    pub const TITLE_MEDIUM: Text = Text { size: rems(1.), line_height: relative(1.5), ..LABEL };
+    pub const HEADLINE: Text = Text { size: rems(1.75), line_height: relative(1.285714), ..LABEL };
 }
 
 pub mod motion {
     use std::time::Duration;
 
-    pub const QUICK: Duration = Duration::from_millis(120);
-    pub const STANDARD: Duration = Duration::from_millis(180);
-    pub const REVEAL: Duration = Duration::from_millis(350);
+    pub const QUICK: Duration = crate::material::motion::FAST;
+    pub const STANDARD: Duration = crate::material::motion::STANDARD;
+    pub const REVEAL: Duration = crate::material::motion::EMPHASIZED;
     pub const SCROLL_IDLE: Duration = Duration::from_secs(2);
     pub const TRANSFER_PULSE: Duration = Duration::from_millis(1200);
     pub const TRANSFER_DIM: f32 = 0.35;
@@ -304,10 +309,10 @@ mod tests {
     #[test]
     fn text_follows_the_window_size_and_keeps_the_selected_family() {
         for (role, size, weight) in [
-            (CAPTION, 12., FontWeight::NORMAL),
+            (CAPTION, 12., FontWeight::MEDIUM),
             (BODY, 14., FontWeight::NORMAL),
-            (LABEL, 14., FontWeight::SEMIBOLD),
-            (TITLE, 20., FontWeight::SEMIBOLD),
+            (LABEL, 14., FontWeight::MEDIUM),
+            (TITLE, 22., FontWeight::MEDIUM),
         ] {
             let mut label = role.apply(div());
             let text = label.text_style();

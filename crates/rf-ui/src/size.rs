@@ -90,7 +90,7 @@ mod tests {
     fn frame_keeps_the_label_origin_and_leaves_two_pixels_for_the_caret() {
         let mut frame = row_rename_frame(black(), white());
         let style = frame.style();
-        assert_eq!(style.corner_radii.top_left, Some(px(6.).into()));
+        assert_eq!(style.corner_radii.top_left, Some(px(8.).into()));
         assert_eq!(style.border_widths.left, Some(px(1.).into()));
         assert_eq!(style.padding.left, Some(px(4.).into()));
         assert_eq!(style.margin.left, Some(px(-5.).into()));

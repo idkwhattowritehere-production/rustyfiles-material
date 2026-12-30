@@ -974,7 +974,7 @@ fn icon_button(id: &'static str, icon: L, pal: Palette, k: f32) -> impl IntoElem
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -998,7 +998,7 @@ fn network_button(icon: L, speed: Option<&net_speed::Texts>, pal: Palette, k: f3
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -1032,7 +1032,7 @@ fn battery_button(cx: &App, pal: Palette, k: f32) -> gpui::AnyElement {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(8. * k))
+            .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
             .active(move |s| s.bg(pressed))
@@ -1054,7 +1054,7 @@ fn battery_button(cx: &App, pal: Palette, k: f32) -> gpui::AnyElement {
         .flex_col()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -1226,7 +1226,7 @@ fn lang_button(id: &'static str, code: &str, pal: Palette, k: f32) -> gpui::AnyE
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -1248,7 +1248,7 @@ fn ime_button(icon: Option<std::sync::Arc<RenderImage>>, pal: Palette, k: f32) -
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -1336,7 +1336,7 @@ fn show_desktop_strip(pal: Palette, k: f32, vertical: bool) -> Stateful<Div> {
         .when(!vertical, |d| d.ml(px(plan::RIGHT_GAP * k)).w(px((plan::SHOW_DESKTOP_W + plan::SIDE_PAD) * k)).mr(px(-plan::SIDE_PAD * k)).h(px(plan::BUTTON * k)))
         .when(vertical, |d| d.mt(px(plan::RIGHT_GAP * k)).h(px((plan::SHOW_DESKTOP_W + plan::SIDE_PAD) * k)).mb(px(-plan::SIDE_PAD * k)).w(px(plan::BUTTON * k)))
         .flex_shrink_0()
-        .rounded(px(3. * k))
+        .rounded(px(f32::from(rf_ui::material::shape::EXTRA_SMALL) * k))
         // the hairline stands between the strip and the clock: on its left on a horizontal dock, on its top on a vertical one (a
         // Discord report, 2026-12-19: on a right-side Dock the line ran down the strip's side)
         .when(!vertical, |d| d.border_l_1())
@@ -1383,7 +1383,7 @@ fn bell_button(pal: Palette, badge: Option<usize>, k: f32, on_click: impl Fn(&mu
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(8. * k))
+        .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(move |s| s.bg(pressed))
@@ -1722,7 +1722,7 @@ impl RightIsland {
             let under = if copied { crate::t!("Kopyalandı").to_string() } else { copied_ago(row.at_ms) };
             let picture = match row.thumb.clone() {
                 _ if copied => Icon::new(L::Check).size(px(18. * k)).text_color(accent).into_any_element(),
-                Some(t) => img(t).max_w(px(44. * k)).max_h(px((height - 14.) * k)).object_fit(ObjectFit::Contain).rounded(px(4. * k)).into_any_element(),
+                Some(t) => img(t).max_w(px(44. * k)).max_h(px((height - 14.) * k)).object_fit(ObjectFit::Contain).rounded(px(f32::from(rf_ui::material::shape::EXTRA_SMALL) * k)).into_any_element(),
                 None => Icon::new(icon).size(px(STATUS_GLYPH * k)).text_color(pal.text().hsla()).into_any_element(),
             };
             el = el.child(
@@ -2135,7 +2135,7 @@ impl Render for RightIsland {
             .px(px(if vertical { plan::CLOCK_PAD / 2.0 } else { plan::CLOCK_PAD } * k))
             .when(!vertical, |d| d.items_end()).when(vertical, |d| d.items_center())
             .justify_center()
-            .rounded(px(8. * k))
+            .rounded(px(f32::from(crate::theme::RADIUS_SM) * k))
             .cursor_pointer()
             .when(open == Some(super::panel::CALENDAR), |d| d.bg(hover))
             .hover(move |s| s.bg(hover))
@@ -2210,7 +2210,7 @@ impl Render for RightIsland {
                     div()
                         .when(!vertical, |d| d.ml(px(if i == 0 { 0.0 } else { plan::RIGHT_GAP } * k))).when(vertical, |d| d.mt(px(if i == 0 { 0.0 } else { plan::RIGHT_GAP } * k)))
                         .when(dragged.is_some_and(|(w, _)| w == which), |d| d.opacity(0.35))
-                        .when(lit == Some(which), |d| d.rounded(px(8. * k)).bg(hover))
+                        .when(lit == Some(which), |d| d.rounded(px(f32::from(crate::theme::RADIUS_SM) * k)).bg(hover))
                         .id(("dock-status", i))
                         .on_hover(cx.listener(move |me, on: &bool, _, cx| me.own_hover(OwnTip::Status(which), *on, cx)))
                         .on_mouse_down(MouseButton::Left, cx.listener(move |me, e: &MouseDownEvent, _, cx| {
@@ -2305,7 +2305,7 @@ impl Render for RightIsland {
                     d.child(
                         div()
                             .id("dock-bell-tip")
-                            .when(open == Some(super::panel::NOTIFICATIONS), |d| d.rounded(px(8. * k)).bg(hover))
+                            .when(open == Some(super::panel::NOTIFICATIONS), |d| d.rounded(px(f32::from(crate::theme::RADIUS_SM) * k)).bg(hover))
                             .when(!vertical, |d| d.ml(px(plan::RIGHT_GAP * k))).when(vertical, |d| d.mt(px(plan::RIGHT_GAP * k)))
                             .on_hover(cx.listener(|me, on: &bool, _, cx| me.own_hover(OwnTip::Bell, *on, cx)))
                             .on_mouse_down(MouseButton::Left, |_, _, cx| super::tray_tip::press(cx))

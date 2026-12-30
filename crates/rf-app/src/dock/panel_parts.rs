@@ -29,9 +29,9 @@ impl Look {
         let theme = if super::look::follows_app_theme() {
             super::look::app_theme(dark)
         } else if dark {
-            ThemePalette::dark()
+            ThemePalette::expressive_dark()
         } else {
-            ThemePalette::light()
+            ThemePalette::expressive_light()
         };
         Look { pal, dark, accent: theme.accent, on_accent: theme.accent_text }
     }

@@ -53,13 +53,23 @@ impl<E: IntoElement, F: FnMut(&App) -> E + 'static> Render for Tooltip<F> {
         // still on the item: a hint that was waiting came all the same, and one that was up stayed (issue 5149). Leaving and coming
         // back redraw the window, so asking here is enough. Windows only: elsewhere a long touch shows a hint with no pointer at all.
         if cfg!(windows) && !window.is_window_hovered() {
-            return div();
+            return div().into_any_element();
         }
         let width = card_width(window.viewport_size().width, self.menu.map(|m| m.0), window.rem_size());
         let style = if matches!(self.menu, Some((_, true))) { typography::CAPTION } else { typography::BODY };
-        let card = style.apply(card(cx)).max_w(width).child((self.content)(cx));
+        let theme = cx.global::<Theme>();
+        let card = crate::material::Card::outlined("rf-tooltip")
+            .colors(crate::material::CardColors {
+                container: Some(theme.card),
+                content: Some(theme.text),
+                ..Default::default()
+            })
+            .border(crate::material::ControlBorder { width: px(1.), color: theme.border })
+            .shape(gpui_material::theme::CornerShape::uniform(12.))
+            .content_padding(crate::material::LogicalEdges::ZERO)
+            .child(style.apply(div().child((self.content)(cx))));
         // Include the inset in GPUI's measured bounds even when the card is the root.
-        div().p(INSET).child(card)
+        div().id("rf-tooltip").p(INSET).role(Role::Tooltip).child(div().max_w(width).child(card)).into_any_element()
     }
 }
 
