@@ -118,7 +118,7 @@ impl StartView {
                     .child(power),
             )
             // the hairline: the header's last pixel row, across the whole glass
-            .child(div().absolute().left_0().right_0().top(px(head.line_y)).h(px(page::DIVIDER_H)).bg(pal.separator().hsla()))
+            .child(super::look::divider(false, px(page::DIVIDER_H), pal.separator().hsla()).absolute().left_0().right_0().top(px(head.line_y)).h(px(page::DIVIDER_H)))
             .into_any_element()
     }
 

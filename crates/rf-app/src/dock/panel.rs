@@ -694,9 +694,9 @@ fn panel_palette(dark: bool) -> crate::theme::Palette {
         palette.dark = dark;
         palette
     } else if dark {
-        crate::theme::Palette::dark()
+        crate::theme::Palette::expressive_dark()
     } else {
-        crate::theme::Palette::light()
+        crate::theme::Palette::expressive_light()
     }
 }
 

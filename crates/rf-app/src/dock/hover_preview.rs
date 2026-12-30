@@ -931,7 +931,7 @@ impl Render for PreviewView {
                 .top(px(b.picture_in_card[1]))
                 .w(px(b.picture_in_card[2]))
                 .h(px(b.picture_in_card[3] - bar_h))
-                .rounded(px(4.))
+                .rounded(rf_ui::material::shape::EXTRA_SMALL)
                 .flex()
                 .items_center()
                 .justify_center()
@@ -997,7 +997,7 @@ impl Render for PreviewView {
                 };
                 let width = (b.picture_in_card[2] / actions.len() as f32).min(if self.images[i][j].is_none() { 56. } else { 36. });
                 bar = bar.child(div().id(("preview-action", i * 8 + j)).w(px(width)).h(px((bar_h - 2.).max(0.)))
-                    .flex().items_center().justify_center().rounded(px(6.)).overflow_hidden()
+                    .flex().items_center().justify_center().rounded(crate::theme::RADIUS_SM).overflow_hidden()
                     .when(!tip.is_empty(), |d| d.tooltip(move |_, cx| rf_ui::tooltip::text(tip.clone(), cx)))
                     .when(!enabled, |d| d.opacity(0.42))
                     .when(enabled, |d| d.cursor_pointer().hover(move |s| s.bg(card_hot))
@@ -1014,7 +1014,7 @@ impl Render for PreviewView {
                     .top(px(y))
                     .w(px(w))
                     .h(px(h))
-                    .rounded(px(7.))
+                    .rounded(crate::theme::RADIUS)
                     .when(hot, |d| d.bg(card_hot))
                     .cursor_pointer()
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| this.hover_card(i, *on, cx)))

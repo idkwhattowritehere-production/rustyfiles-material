@@ -513,7 +513,7 @@ fn capsule(a: &Activity, cover: Option<std::sync::Arc<RenderImage>>, minimal: Op
     let (main, second, level) = words_of(a);
     let plate = match cover {
         // (the track's cover, when it has one, in place of the symbol)
-        Some(c) => gpui::img(c).size(px(24.)).flex_shrink_0().rounded(px(6.)).into_any_element(),
+        Some(c) => gpui::img(c).size(px(24.)).flex_shrink_0().rounded(crate::theme::RADIUS_SM).into_any_element(),
         None => div().size(px(24.)).flex_shrink_0().rounded_full().bg(ink.accent.opacity(0.20)).flex().items_center().justify_center().child(Icon::new(icon_of(a)).size(px(13.)).text_color(ink.accent)).into_any_element(),
     };
     let mut row = h_flex().size_full().pl(px(6.)).pr(px(14.)).gap(px(10.)).items_center().justify_center().child(plate);
@@ -617,7 +617,7 @@ fn expanded(
 ) -> AnyElement {
     let (main, second, level) = words_of(a);
     let symbol = match cover {
-        Some(c) => gpui::img(c).size(px(44.)).flex_shrink_0().rounded(px(9.)).into_any_element(),
+        Some(c) => gpui::img(c).size(px(44.)).flex_shrink_0().rounded(crate::theme::RADIUS_SM).into_any_element(),
         None => div().size(px(32.)).flex_shrink_0().rounded_full().bg(ink.accent.opacity(0.18)).flex().items_center().justify_center().child(Icon::new(icon_of(a)).size(px(17.)).text_color(ink.accent)).into_any_element(),
     };
     // (which program plays, small, under the artist; with more than one, "Spotify · 2/3", and a click turns to the next)

@@ -10,6 +10,7 @@ pub mod input;
 mod keys;
 mod layout;
 pub mod look;
+pub mod material;
 pub mod motion;
 pub mod root;
 pub mod scrollable;

@@ -10052,24 +10052,30 @@ impl Workspace {
             .map(|glyph| crate::icons::windows_theme_glyph(glyph, icon::MD));
         #[cfg(not(target_os = "windows"))]
         let windows_nav_icon = None;
+        let weak = cx.entity().downgrade();
+        let button = rf_ui::material::Button::text(id, accessible_name(tooltip_text(id)))
+            .content(windows_nav_icon.unwrap_or_else(|| Icon::new(icon).size(icon::MD).into_any_element()))
+            .height(px(button_px))
+            .full_width(true)
+            .content_padding(rf_ui::material::LogicalEdges::ZERO)
+            .colors(rf_ui::material::ButtonColors {
+                content: Some(if enabled { p.text } else { p.text_tertiary }),
+                disabled_content: Some(p.text_tertiary),
+                ..Default::default()
+            })
+            .disabled(!enabled)
+            .on_activate(move |window, cx| {
+                let _ = weak.update(cx, |this, cx| f(this, window, cx));
+            });
         div()
-            .id(id)
-            .role(Role::Button)
-            .aria_label(accessible_name(tooltip_text(id)))
-            .tooltip(move |_, cx| rf_ui::tooltip::text(crate::keymap_editor::current_tip(tooltip_text(id), tooltip_keys(id), cx), cx))
+            .id((id, 0usize))
             .size(px(button_px))
             .flex_shrink_0()
             .flex()
             .items_center()
             .justify_center()
-            .rounded(theme::RADIUS_SM)
-            .text_color(if enabled { p.text } else { p.text_tertiary })
-            .when(enabled, |d| {
-                d.hover(|s| s.bg(p.hover))
-                    .active(|s| s.bg(p.pressed))
-                    .on_click(cx.listener(move |this, _, window, cx| f(this, window, cx)))
-            })
-            .child(windows_nav_icon.unwrap_or_else(|| Icon::new(icon).size(icon::MD).into_any_element()))
+            .tooltip(move |_, cx| rf_ui::tooltip::text(crate::keymap_editor::current_tip(tooltip_text(id), tooltip_keys(id), cx), cx))
+            .child(button)
             .into_any_element()
     }
 

@@ -4,6 +4,7 @@
 use gpui::*;
 use rf_ui::FluentBuilder as _;
 use rf_ui::look::{Look, Popup};
+use rf_ui::material::{ColorRole as MaterialColor, alpha as material_alpha, color as material_color};
 use rf_ui::title_bar::{Labels, Surface, TitleBar};
 use rf_ui::tokens::popup as popup_colours;
 
@@ -11,6 +12,7 @@ use rf_ui::tokens::popup as popup_colours;
 #[allow(dead_code)]
 pub struct Palette {
     pub dark: bool,
+    pub expressive: bool,
     /// Window background drawn over Mica (semi-transparent so the backdrop shows through).
     pub window_bg: Hsla,
     pub titlebar_bg: Hsla,
@@ -177,6 +179,7 @@ impl Palette {
         let accent = system_accent().map(|a| readable_accent(a.dark1(), false)).unwrap_or(0x005FB8);
         Self {
             dark: false,
+            expressive: false,
             window_bg: hexa(0xF3F3F3, 0.30),
             titlebar_bg: hexa(0xEBEBEB, 0.0),
             sidebar_bg: hexa(0xFFFFFF, 0.0),
@@ -213,6 +216,7 @@ impl Palette {
     /// and fills just bright enough to be seen on black.
     pub fn black() -> Self {
         Self {
+            expressive: false,
             window_bg: hex(0x000000),
             titlebar_bg: hexa(0x000000, 0.0),
             sidebar_bg: hexa(0x000000, 0.0),
@@ -244,6 +248,7 @@ impl Palette {
         let accent = system_accent().map(|a| readable_accent(a.light2(), true)).unwrap_or(0x60CDFF);
         Self {
             dark: true,
+            expressive: false,
             // a neutral wash over Mica: keeps its depth but tames a strongly colored wallpaper
             // (a red desktop made the whole window look red)
             window_bg: hexa(0x202020, 0.40),
@@ -281,6 +286,52 @@ impl Palette {
         }
     }
 
+    pub fn expressive_light() -> Self {
+        let custom_accent = system_accent().is_some();
+        Self::light().apply_material(custom_accent)
+    }
+
+    pub fn expressive_dark() -> Self {
+        let custom_accent = system_accent().is_some();
+        Self::dark().apply_material(custom_accent)
+    }
+
+    fn apply_material(mut self, custom_accent: bool) -> Self {
+        let dark = self.dark;
+        let c = |role| material_color(dark, role);
+        self.expressive = true;
+        self.window_bg = material_alpha(c(MaterialColor::Surface), if dark { 0.40 } else { 0.30 });
+        self.titlebar_bg = material_alpha(c(MaterialColor::SurfaceContainerLow), 0.0);
+        self.sidebar_bg = material_alpha(c(MaterialColor::SurfaceContainerLowest), 0.0);
+        self.content_bg = material_alpha(c(MaterialColor::Surface), if dark { 0.45 } else { 0.50 });
+        self.address_bg = material_alpha(c(MaterialColor::SurfaceContainer), 0.0);
+        self.toolbar_bg = material_alpha(c(MaterialColor::SurfaceContainer), 0.0);
+        self.card_bg = c(MaterialColor::SurfaceContainerHigh);
+        self.bar_bg = material_alpha(c(MaterialColor::SurfaceContainer), 0.0);
+        self.tile_bg = material_alpha(c(MaterialColor::SurfaceContainerLow), 0.72);
+        self.tile_hover = material_alpha(c(MaterialColor::SurfaceContainerHigh), 0.72);
+        self.border = material_alpha(c(MaterialColor::OutlineVariant), 0.65);
+        self.divider = material_alpha(c(MaterialColor::OutlineVariant), 0.45);
+        self.text = c(MaterialColor::OnSurface);
+        self.text_secondary = c(MaterialColor::OnSurfaceVariant);
+        self.text_tertiary = material_alpha(c(MaterialColor::OnSurfaceVariant), 0.72);
+        if !custom_accent {
+            self.accent = c(MaterialColor::Primary);
+            self.accent_text = c(MaterialColor::OnPrimary);
+        }
+        self.hover = material_alpha(self.accent, 0.08);
+        self.pressed = material_alpha(self.accent, 0.12);
+        self.selection = if custom_accent {
+            material_alpha(self.accent, if dark { 0.24 } else { 0.16 })
+        } else {
+            c(MaterialColor::SecondaryContainer)
+        };
+        self.selection_border = self.accent;
+        self.tab_active = material_alpha(c(MaterialColor::SurfaceContainerHigh), 0.72);
+        self.danger = c(MaterialColor::Error);
+        self
+    }
+
     /// The shade of every other row with Settings → "Alternating row colors": a faint wash of the text color, so it shows on any
     /// theme, light, dark or the user's own.
     pub fn stripe(&self) -> Hsla {
@@ -316,17 +367,17 @@ impl Palette {
 
     pub(crate) fn for_appearance(pref: crate::settings::ThemePref, _appearance: impl FnOnce() -> WindowAppearance) -> Self {
         match pref {
-            crate::settings::ThemePref::Light => Self::light(),
-            crate::settings::ThemePref::Dark => Self::dark(),
+            crate::settings::ThemePref::Light => Self::expressive_light(),
+            crate::settings::ThemePref::Dark => Self::expressive_dark(),
             crate::settings::ThemePref::Black => Self::black(),
             // Linux: the desktop's own setting (KDE, pywal, GNOME: rf_win::accent), since without a settings portal GPUI says light
             #[cfg(target_os = "linux")]
             crate::settings::ThemePref::System => {
-                if rf_win::accent::apps_use_dark() { Self::dark() } else { Self::light() }
+                if rf_win::accent::apps_use_dark() { Self::expressive_dark() } else { Self::expressive_light() }
             }
             #[cfg(not(target_os = "linux"))]
             crate::settings::ThemePref::System => {
-                if rf_ui::theme::dark(_appearance()) { Self::dark() } else { Self::light() }
+                if rf_ui::theme::dark(_appearance()) { Self::expressive_dark() } else { Self::expressive_light() }
             }
         }
     }
@@ -362,7 +413,13 @@ impl Palette {
             };
             // the grey takes a little of the desktop's accent (the pywal / KDE / GNOME colour), as Windows' Mica takes a little of the
             // wallpaper: a new theme changes the window's colour too, not only its folders and buttons
-            let (grey, share) = if p.dark { (0x202020, 0.14) } else { (0xF3F3F3, 0.08) };
+            let (grey, share) = if p.expressive {
+                (if p.dark { 0x141218 } else { 0xFEF7FF }, 0.08)
+            } else if p.dark {
+                (0x202020, 0.14)
+            } else {
+                (0xF3F3F3, 0.08)
+            };
             let base = system_accent().map_or(grey, |acc| mix_rgb(grey, acc.base(), share));
             p.window_bg = Hsla { a, ..hex(base) };
         }
@@ -434,6 +491,8 @@ fn needs_own_ground(material: WindowBackgroundAppearance, glass: bool, wash: f32
 fn solid_window_bg(p: &Palette, black_theme: bool) -> Hsla {
     if black_theme {
         hex(0x000000)
+    } else if p.expressive {
+        material_color(p.dark, MaterialColor::Surface)
     } else if p.dark {
         hex(0x202020)
     } else {
@@ -456,7 +515,7 @@ fn apply_explorer_light(p: &mut Palette, window_active: bool, material: bool) {
         return;
     }
     if material {
-        let light = Palette::light();
+        let light = Palette::expressive_light();
         p.titlebar_bg = light.titlebar_bg;
         p.sidebar_bg = light.sidebar_bg;
         p.content_bg = light.content_bg;
@@ -614,6 +673,7 @@ impl Palette {
             }
             cx.refresh_windows();
         }
+        rf_ui::material::sync(&ui, cx);
         cx.set_global(ui);
     }
 
@@ -757,7 +817,7 @@ pub fn pill_insets(above: bool, below: bool) -> (f32, f32) {
     (if above { 1. } else { 8. }, if below { 1. } else { 8. })
 }
 
-pub use rf_ui::tokens::radius::{MEDIUM as RADIUS, SMALL as RADIUS_SM};
+pub use rf_ui::tokens::radius::{LARGE as RADIUS_LARGE, MEDIUM as RADIUS, SMALL as RADIUS_SM};
 pub const ROW_H: Pixels = px(30.);
 pub use rf_ui::tokens::caption::HEIGHT as TITLEBAR_H;
 

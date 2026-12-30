@@ -556,23 +556,23 @@ mod tests {
     }
 
     #[test]
-    fn the_thumb_slides_over_180_ms_with_an_ease_out() {
+    fn the_thumb_slides_over_250_ms_with_an_ease_out() {
         let ms = Duration::from_millis;
         // to the on end from the off end
         assert_eq!(slide_progress(0.0, true, ms(0), true), 0.0);
-        assert_eq!(slide_progress(0.0, true, ms(180), true), 1.0);
+        assert_eq!(slide_progress(0.0, true, ms(250), true), 1.0);
         assert_eq!(slide_progress(0.0, true, ms(900), true), 1.0);
-        let half = slide_progress(0.0, true, ms(90), true);
+        let half = slide_progress(0.0, true, ms(125), true);
         assert!(half > 0.5 && half < 1.0, "an ease-out is past the half way at half the time: {half}");
         let mut last = 0.0;
-        for t in (0..=180).step_by(10) {
+        for t in (0..=250).step_by(10) {
             let v = slide_progress(0.0, true, ms(t), true);
             assert!(v >= last, "it only goes forward");
             last = v;
         }
         // the way back
         assert_eq!(slide_progress(1.0, false, ms(0), true), 1.0);
-        assert_eq!(slide_progress(1.0, false, ms(180), true), 0.0);
+        assert_eq!(slide_progress(1.0, false, ms(250), true), 0.0);
         // animations off: at the end at once
         assert_eq!(slide_progress(0.0, true, ms(0), false), 1.0);
         assert_eq!(slide_progress(1.0, false, ms(5), false), 0.0);
@@ -588,17 +588,17 @@ mod tests {
         // it is switched on
         assert_eq!(m.see(true, t0 + ms(1000), true), 0.0, "the slide starts where the thumb was");
         assert!(m.running(t0 + ms(1010), true));
-        let mid = m.see(true, t0 + ms(1090), true);
+        let mid = m.see(true, t0 + ms(1125), true);
         assert!(mid > 0.0 && mid < 1.0);
-        assert_eq!(m.see(true, t0 + ms(1180), true), 1.0);
-        assert!(!m.running(t0 + ms(1180), true), "no more frames once it is there");
+        assert_eq!(m.see(true, t0 + ms(1250), true), 1.0);
+        assert!(!m.running(t0 + ms(1250), true), "no more frames once it is there");
         // switched off again in the middle of the slide: it turns round from where it is, without a jump
         let mut m = SwitchMotion::new(false, t0);
         m.see(true, t0, true);
         let at = m.see(true, t0 + ms(60), true);
         let back = m.see(false, t0 + ms(60), true);
         assert!(near(at, back), "no jump when it turns round: {at} {back}");
-        assert_eq!(m.see(false, t0 + ms(60) + ms(180), true), 0.0);
+        assert_eq!(m.see(false, t0 + ms(60) + ms(250), true), 0.0);
         // animations off: it jumps, and nothing is running
         let mut m = SwitchMotion::new(false, t0);
         assert_eq!(m.see(true, t0, false), 1.0);

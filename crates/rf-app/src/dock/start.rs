@@ -2074,7 +2074,7 @@ impl Render for StartView {
             Some((l, g)) => self.render_grown_head(l.head, g.content, pal, theme, cx),
             None => self.render_search_field(pal, crate::seasonal::on_dock(cx), cx).into_any_element(),
         };
-        let own_row = grown_head.is_none().then(|| (div().h(px(page::DIVIDER_H)).w_full().bg(pal.separator().hsla()), self.render_footer(pal, theme, cx)));
+        let own_row = grown_head.is_none().then(|| (super::look::divider(false, px(page::DIVIDER_H), pal.separator().hsla()).h(px(page::DIVIDER_H)).w_full(), self.render_footer(pal, theme, cx)));
         // (the grown panel's content stands in the rectangle `grow_head::layout` gives, 24 px under the header; the ordinary panel's
         // follows its field in the flow, with the same 24 px between)
         let rest = v_flex()
@@ -2162,9 +2162,9 @@ fn theme_of(pal: Palette) -> ThemePalette {
     if super::look::follows_app_theme() {
         super::look::app_theme(dark)
     } else if dark {
-        ThemePalette::dark()
+        ThemePalette::expressive_dark()
     } else {
-        ThemePalette::light()
+        ThemePalette::expressive_light()
     }
 }
 
@@ -2233,7 +2233,7 @@ impl StartView {
                 .px(px(10.))
                 .gap_3()
                 .items_center()
-                .rounded(px(8.))
+                .rounded(crate::theme::RADIUS_SM)
                 .cursor_pointer()
                 .when(sel, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
                 .when(!sel, |d| d.hover(move |s| s.bg(hover)))
@@ -2255,7 +2255,7 @@ impl StartView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(6.))
+                        .rounded(crate::theme::RADIUS_SM)
                         .opacity(if sel { 1.0 } else { 0.0 })
                         .group_hover("start-result", |s| s.opacity(1.0))
                         .when(!sel, |d| d.hover(move |s| s.bg(hover)))

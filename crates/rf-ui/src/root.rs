@@ -123,11 +123,11 @@ impl Render for Root {
             // The outer edge has no window fill under its translucent stroke.
             let root = frame::client(surface, tiling, theme.card.blend(theme.border), _window);
             self.take_input_in(Some(input_bounds(_window)), _window);
-            return root;
+            return crate::material::scoped(root, theme);
         }
         #[cfg(any(target_os = "linux", test))]
         self.take_input_in(None, _window);
-        surface.relative().size_full()
+        crate::material::scoped(surface.relative().size_full(), theme)
     }
 }
 

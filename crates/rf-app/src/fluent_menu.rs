@@ -1931,7 +1931,7 @@ impl MenuView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(4.))
+                    .rounded(rf_ui::material::shape::EXTRA_SMALL)
                     .tooltip(move |_, cx| menu_tooltip(tip.clone(), cx))
                     .text_color(if q.enabled { p.text } else { p.text_tertiary })
                     .when(q.enabled, |d| {
@@ -2052,7 +2052,7 @@ impl MenuView {
                     .h(px(m.row_h))
                     .flex_shrink_0()
                     // (the liquid highlight is the capsule behind the rows, not a fill of the row)
-                    .when(!self.surface.glass(), |d| d.rounded(px(4.)).when(highlighted && enabled, |d| d.bg(p.menu_hover_fill())).when(enabled, |d| d.active(|s| s.bg(p.pressed))))
+                    .when(!self.surface.glass(), |d| d.rounded(rf_ui::material::shape::EXTRA_SMALL).when(highlighted && enabled, |d| d.bg(p.menu_hover_fill())).when(enabled, |d| d.active(|s| s.bg(p.pressed))))
                     .on_hover(cx.listener(move |m, on: &bool, _, cx| {
                         if *on {
                             m.hover_row(level, ix, false, cx)
@@ -2073,7 +2073,7 @@ impl MenuView {
                         .px_2()
                         .map(|d| if crate::settings::compact_menus() { d.gap_2() } else { d.gap_3() })
                         .items_center()
-                        .rounded(px(if self.surface.glass() { m.hl_h / 2.0 } else { 4.0 }))
+                        .rounded(px(if self.surface.glass() { m.hl_h / 2.0 } else { f32::from(rf_ui::material::shape::EXTRA_SMALL) }))
                         .hover(|d| d.bg(p.menu_hover_fill()).text_color(p.menu_hover_ink()))
                         .active(|d| d.bg(p.pressed))
                         .map(|d| if crate::settings::compact_menus() { d.text_size(compact_text()) } else { d.text_sm() })
@@ -2114,7 +2114,7 @@ impl MenuView {
                 .id(("mr", level * 1000 + ix))
                 .h(px(m.row_h))
                 .flex_shrink_0()
-                .when(!self.surface.glass(), |d| d.rounded(px(4.)).when(highlighted, |d| d.bg(p.menu_hover_fill())))
+                .when(!self.surface.glass(), |d| d.rounded(rf_ui::material::shape::EXTRA_SMALL).when(highlighted, |d| d.bg(p.menu_hover_fill())))
                 .on_hover(cx.listener(move |m, on: &bool, _, cx| {
                     if *on {
                         m.hover_row(level, ix, true, cx)
@@ -2230,7 +2230,7 @@ fn side_button(level: usize, ix: usize, s: &Side, p: &Palette, cx: &mut Context<
         .id(("menu-side", id))
         .relative()
         .size(px(SIDE_BUTTON))
-        .rounded(px(6.))
+        .rounded(crate::theme::RADIUS_SM)
         .flex()
         .items_center()
         .justify_center()

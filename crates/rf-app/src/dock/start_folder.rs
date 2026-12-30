@@ -109,7 +109,7 @@ impl StartView {
             .items_center()
             .pt(px(12.))
             .gap(px(6.))
-            .rounded(px(8.))
+            .rounded(crate::theme::RADIUS_SM)
             .cursor_pointer()
             .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
@@ -245,7 +245,7 @@ impl StartView {
             .items_center()
             .pt(px(12.))
             .gap(px(6.))
-            .rounded(px(8.))
+            .rounded(crate::theme::RADIUS_SM)
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
             .child(icon)
@@ -296,7 +296,7 @@ impl StartView {
             }
             let mut stage = div().relative().w_full().h(px(folder.apps.len().div_ceil(FOLDER_COLS).max(1) as f32 * page::TILE_H)).flex_shrink_0();
             if let Some((col, row)) = self.folder_landing_cell() {
-                stage = stage.child(div().absolute().left(px(col * CELL_W)).top(px(row * page::TILE_H)).w(px(CELL_W)).h(px(page::TILE_H)).rounded(px(8.)).bg(hover));
+                stage = stage.child(div().absolute().left(px(col * CELL_W)).top(px(row * page::TILE_H)).w(px(CELL_W)).h(px(page::TILE_H)).rounded(crate::theme::RADIUS_SM).bg(hover));
             }
             for (slot, &a) in folder.apps.iter().enumerate() {
                 if slot == held_slot {

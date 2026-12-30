@@ -33,7 +33,7 @@ pub const NAME_TEXT: f32 = 14.0;
 pub const NAME_GAP: f32 = 12.0;
 pub const BUTTON: f32 = 36.0;
 pub const ICON: f32 = 18.0;
-pub const BUTTON_RADIUS: f32 = 8.0;
+pub const BUTTON_RADIUS: f32 = 12.0;
 /// Between the gear and the power button.
 pub const BUTTONS_GAP: f32 = 8.0;
 /// Between the power menu and the button above it.

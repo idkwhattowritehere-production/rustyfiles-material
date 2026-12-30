@@ -318,7 +318,7 @@ impl StartView {
             .px(px(8.))
             .gap(px(4.))
             .items_center()
-            .rounded(px(6.))
+            .rounded(crate::theme::RADIUS_SM)
             // (room for the keyboard ring, which is the border's colour)
             .border_2()
             .border_color(transparent_black())
@@ -351,7 +351,7 @@ impl StartView {
             .items_center()
             .pt(px(12.))
             .gap(px(6.))
-            .rounded(px(8.))
+            .rounded(crate::theme::RADIUS_SM)
             .cursor_pointer()
             .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
@@ -389,7 +389,7 @@ impl StartView {
         let label = app.name.clone();
         let launch = app.clone();
         let id = match spot { Spot::Pin(i) => ("search-recent-app", i), Spot::Rec(i) => ("search-new-app", i) };
-        h_flex().id(id).relative().flex_1().min_w_0().h_full().items_center().gap(px(12.)).px(px(10.)).rounded(px(8.)).cursor_pointer()
+        h_flex().id(id).relative().flex_1().min_w_0().h_full().items_center().gap(px(12.)).px(px(10.)).rounded(crate::theme::RADIUS_SM).cursor_pointer()
             .when(selected, |d| d.bg(theme.selection).child(theme::selection_pill(&theme)))
             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
             .child(icon)
@@ -439,7 +439,7 @@ impl StartView {
         let text = pal.text().hsla();
         let secondary = pal.text_secondary().hsla();
         let hover = pal.hover_fill().hsla();
-        let clear = div().id("clear-start-searches").cursor_pointer().px(px(8.)).py(px(4.)).rounded(px(6.))
+        let clear = div().id("clear-start-searches").cursor_pointer().px(px(8.)).py(px(4.)).rounded(crate::theme::RADIUS_SM)
             .text_size(px(12.)).text_color(secondary).hover(move |s| s.bg(hover).text_color(text))
             .child(t!("Tümünü temizle"))
             .on_click(cx.listener(|this, _, window, cx| {
@@ -459,7 +459,7 @@ impl StartView {
                 let remove = query.clone();
                 let label = query.clone();
                 let run = h_flex().id(("start-repeat", i)).flex_1().min_w_0().h_full().items_center().gap_2().px(px(8.))
-                    .rounded(px(6.)).cursor_pointer().hover(move |s| s.bg(hover))
+                    .rounded(crate::theme::RADIUS_SM).cursor_pointer().hover(move |s| s.bg(hover))
                     .child(Icon::new(L::Clock).size(icon::SM).text_color(secondary))
                     .child(div().min_w_0().truncate().child(query.clone()))
                     .tooltip(move |_, cx| rf_ui::tooltip::text(label.clone(), cx))
@@ -472,7 +472,7 @@ impl StartView {
                         this.quiet();
                     }));
                 let forget = h_flex().id(("start-forget", i)).w(px(28.)).h(px(28.)).items_center().justify_center()
-                    .rounded(px(6.)).cursor_pointer().hover(move |s| s.bg(hover))
+                    .rounded(crate::theme::RADIUS_SM).cursor_pointer().hover(move |s| s.bg(hover))
                     .child(Icon::new(L::X).size(icon::XS).text_color(secondary))
                     .tooltip(|_, cx| rf_ui::tooltip::label(t!("Listeden kaldır"), cx))
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -562,9 +562,9 @@ impl StartView {
             }
             // held on the middle of another tile: that tile is marked (the app goes into its folder); else the cell it would land in
             if let Some((col, row)) = self.onto_cell() {
-                grid = grid.child(div().absolute().left(px(col * self.dims.cell + 6.0)).top(px(row * page::TILE_H + 4.0)).w(px(self.dims.cell - 12.0)).h(px(page::TILE_H - 8.0)).rounded(px(10.)).border_2().border_color(theme.accent).bg(hover));
+                grid = grid.child(div().absolute().left(px(col * self.dims.cell + 6.0)).top(px(row * page::TILE_H + 4.0)).w(px(self.dims.cell - 12.0)).h(px(page::TILE_H - 8.0)).rounded(crate::theme::RADIUS).border_2().border_color(theme.accent).bg(hover));
             } else if let Some((col, row)) = self.landing_cell() {
-                grid = grid.child(div().absolute().left(px(col * self.dims.cell)).top(px(row * page::TILE_H)).w(px(self.dims.cell)).h(px(page::TILE_H)).rounded(px(8.)).bg(hover));
+                grid = grid.child(div().absolute().left(px(col * self.dims.cell)).top(px(row * page::TILE_H)).w(px(self.dims.cell)).h(px(page::TILE_H)).rounded(crate::theme::RADIUS_SM).bg(hover));
             }
             for (local, &i) in shown.iter().enumerate() {
                 if i == held {
@@ -638,7 +638,7 @@ impl StartView {
                             .px(px(8.))
                             .gap(px(12.))
                             .items_center()
-                            .rounded(px(8.))
+                            .rounded(crate::theme::RADIUS_SM)
                             .cursor_pointer()
                             .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
                             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
@@ -724,7 +724,7 @@ impl StartView {
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(pal.text_secondary().hsla())
                             .child(h)
-                            .rounded(px(6.))
+                            .rounded(crate::theme::RADIUS_SM)
                             .hover(move |s| s.bg(hover))
                             .cursor_pointer()
                             .on_click(cx.listener(|this, _, window, cx| this.open_alphabet(window, cx)))
@@ -741,7 +741,7 @@ impl StartView {
                                 .px(px(10.))
                                 .gap_3()
                                 .items_center()
-                                .rounded(px(8.))
+                                .rounded(crate::theme::RADIUS_SM)
                                 .cursor_pointer()
                                 .when(selected, |d| d.bg(sel_fill).child(theme::selection_pill(&theme)))
                                 .when(!selected, |d| d.hover(move |s| s.bg(hover)))
@@ -793,7 +793,7 @@ impl StartView {
             let mut row = h_flex().w(px(44. * INDEX_COLS as f32)).flex_shrink_0();
             for (column, &(label, target)) in items.iter().enumerate() {
                 let i = line * INDEX_COLS + column;
-                let cell = div().id(("start-index-cell", i)).size(px(44.)).flex().items_center().justify_center().rounded(px(6.));
+                let cell = div().id(("start-index-cell", i)).size(px(44.)).flex().items_center().justify_center().rounded(crate::theme::RADIUS_SM);
                 row = row.child(if let Some(target) = target {
                     cell.text_color(text).cursor_pointer().hover(move |s| s.bg(hover))
                         .when(self.alphabet == Some(i), |d| d.bg(theme.selection))

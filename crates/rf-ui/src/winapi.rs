@@ -27,8 +27,8 @@ mod tests {
     #[test]
     fn only_older_windows_needs_a_fitted_frame() {
         assert_eq!(popup_frame(0, true), PopupFrame::Unchanged);
-        assert_eq!(popup_frame(19045, true), PopupFrame::Fit { radius_dip: 4 });
-        assert_eq!(popup_frame(21999, false), PopupFrame::Fit { radius_dip: 8 });
+        assert_eq!(popup_frame(19045, true), PopupFrame::Fit { radius_dip: 6 });
+        assert_eq!(popup_frame(21999, false), PopupFrame::Fit { radius_dip: 12 });
         assert_eq!(popup_frame(22000, false), PopupFrame::SystemBorder);
     }
 }

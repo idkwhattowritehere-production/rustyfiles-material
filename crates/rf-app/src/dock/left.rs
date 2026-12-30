@@ -1243,7 +1243,7 @@ impl Render for LeftIsland {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(8. * pk))
+                            .rounded(px(f32::from(crate::theme::RADIUS_SM) * pk))
                             .cursor_pointer()
                             .when(dragged.is_some_and(|(from, _)| from == i), |d| d.opacity(0.35))
                             .hover(move |s| s.bg(hover))

@@ -316,7 +316,7 @@ impl Render for HintView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(7.))
+            .rounded(crate::theme::RADIUS_SM)
             .border_1()
             .border_color(look::separator(self.dark).hsla())
             .bg(plate(self.dark).hsla())
